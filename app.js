@@ -67,3 +67,24 @@ $('#legalForm').addEventListener('submit',e=>{e.preventDefault();const data=Obje
 function updateOrderEstimate(){const form=$('#orderWizard'),data=new FormData(form),type=data.get('homeType'),bedrooms=Number(data.get('bedrooms')),area=Number(data.get('area')),finish=data.get('finish'),location=data.get('location'),rate=finish==='luxury'?2.6:finish==='premium'?1.8:1.25,homeExtra=type==='Rental investment'?12:type==='Holiday home'?18:0,budget=Math.round(area*rate+bedrooms*5+homeExtra),base=3+(bedrooms-2)*.7+(area>=150?.8:0)+(finish==='premium'?.5:finish==='luxury'?1.3:0),min=Math.max(3,Math.floor(base)),max=Math.ceil(base+1),finishName=finish==='luxury'?'Luxury':finish==='premium'?'Premium':'Standard';$('#orderSummaryTitle').textContent=`${bedrooms}-bedroom ${type.toLowerCase()}`;$('#orderSummaryText').textContent=`${finishName} finish · ${area} m² · ${location.split('·')[1]?.trim()||location}`;$('#orderTime').textContent=`${min}–${max} months`;$('#orderBudget').textContent=`TZS ${budget}M`}
 document.querySelectorAll('#orderWizard input,#orderWizard select,#orderWizard textarea').forEach(input=>input.addEventListener('input',updateOrderEstimate));document.querySelectorAll('.choice-card input').forEach(input=>input.addEventListener('change',()=>{document.querySelectorAll('.choice-card').forEach(card=>card.classList.remove('selected'));input.closest('.choice-card').classList.add('selected');updateOrderEstimate()}));updateOrderEstimate();
 const buildOrders=JSON.parse(localStorage.getItem('digital_company_build_orders')||'[]');$('#orderWizard').addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));data.estimate=$('#orderBudget').textContent;data.estimatedTime=$('#orderTime').textContent;data.createdAt=new Date().toISOString();buildOrders.push(data);localStorage.setItem('digital_company_build_orders',JSON.stringify(buildOrders));toast('Your build request is ready — our Zanzibar team will contact you.');document.querySelector('#quote').scrollIntoView({behavior:'smooth'});});
+
+const visitForm=$('#visitForm');
+if(visitForm){
+  const daySelect=$('#visitDay');
+  for(let offset=1;offset<=21;offset++){
+    const date=new Date();date.setDate(date.getDate()+offset);
+    if(date.getDay()===0)continue;
+    const option=document.createElement('option');
+    option.value=date.toISOString().slice(0,10);
+    option.textContent=date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    daySelect.append(option);
+  }
+  visitForm.addEventListener('submit',e=>{
+    e.preventDefault();
+    const visitRequests=JSON.parse(localStorage.getItem('digital_company_visits')||'[]');
+    visitRequests.push({...Object.fromEntries(new FormData(visitForm)),createdAt:new Date().toISOString()});
+    localStorage.setItem('digital_company_visits',JSON.stringify(visitRequests));
+    visitForm.reset();
+    toast('Visit request received. Our team will confirm your day and time.');
+  });
+}
